@@ -1,0 +1,24 @@
+name: APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build APK
+        env:
+          SV_KEY_B64: ${{ secrets.SV_KEY_B64 }}
+          SV_STORE_PASS: ${{ secrets.SV_STORE_PASS }}
+        run: |
+          if [ -f SoloVerse.zip ]; then unzip -qo SoloVerse.zip -x '.github/*'; fi
+          bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhamNhanNghichThien
+          path: PhamNhanNghichThien.apk
+          if-no-files-found: error
